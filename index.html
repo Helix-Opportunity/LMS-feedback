@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Proposal: Disability-Inclusive Digital Economy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        helix: {
+                            blue: '#267DC2',
+                            dark: '#0B273D',
+                            red: '#B72027',
+                            light: '#E9F2F9'
+                        },
+                        partner: {
+                            gold: '#F1B15F',
+                            aqua: '#75CEC8',
+                            blue: '#3D5698',
+                            dark: '#A6732B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .focus-ring:focus { outline: none; box-shadow: 0 0 0 4px #E9F2F9, 0 0 0 7px #B72027; }
+        .tab-active { border-bottom: 4px solid #B72027; color: #0B273D; font-weight: 700; }
+        .tab-inactive { color: #64748b; font-weight: 500; }
+        
+        .interactive-card { transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
+        .interactive-card:hover, .interactive-card:focus-within { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        
+        .timeline-content { transition: all 0.4s ease-in-out; opacity: 0; max-height: 0; overflow: hidden; transform: translateX(-10px); }
+        .timeline-content.active { opacity: 1; max-height: 800px; transform: translateX(0); margin-top: 1rem; }
+        .timeline-btn.active .timeline-indicator { background-color: #B72027; border-color: #B72027; color: white; }
+        
+        /* Map Node Grid Styles */
+        .node-btn { transition: all 0.2s ease; border: 2px solid transparent; }
+        .node-btn:hover { border-color: #267DC2; background-color: #E9F2F9; color: #0B273D; }
+        .node-btn.active-node { background-color: #267DC2; color: white; transform: scale(1.05); border-color: #0B273D; font-weight: bold; box-shadow: 0 4px 10px rgba(38, 125, 194, 0.4); z-index: 10; }
+        
+        /* SVG Animation Classes */
+        .data-fade { animation: fadeIn 0.4s ease-out forwards; }
+        .anim-pulse-circle { animation: pulseCircle 2s infinite alternate ease-in-out; }
+        .anim-grow-bar { transform-origin: bottom; animation: growBar 1s cubic-bezier(0.1, 0.8, 0.2, 1) forwards; }
+        .anim-spin-gear { animation: spinGear 6s linear infinite; transform-origin: center; }
+        .anim-pop-spark { animation: popSpark 1.5s infinite alternate ease-in-out; transform-origin: center; }
+        .anim-float { animation: float 6s ease-in-out infinite; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseCircle { from { transform: scale(0.9); opacity: 0.7; } to { transform: scale(1.1); opacity: 1; } }
+        @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        @keyframes spinGear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes popSpark { from { transform: scale(0.8); opacity: 0.5; } to { transform: scale(1.2); opacity: 1; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans leading-relaxed pb-20 selection:bg-helix-blue selection:text-white relative">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-white focus:text-helix-blue focus-ring z-50">Skip to main content</a>
+
+    <!-- BACKGROUND THEME: Caribbean Digital Transformation & Inclusion -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <svg class="absolute w-full h-full text-helix-blue opacity-[0.03]" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ocean Waves Motif -->
+            <path d="M0,200 C300,100 600,300 1000,150 C1400,0 1800,200 2000,100 L2000,1200 L0,1200 Z" fill="currentColor"/>
+            <path d="M0,400 C400,200 800,500 1200,300 C1600,100 1900,400 2000,300 L2000,1200 L0,1200 Z" fill="currentColor" opacity="0.5"/>
+            <path d="M0,600 C500,400 900,700 1400,500 C1800,300 1950,600 2000,500 L2000,1200 L0,1200 Z" fill="currentColor" opacity="0.3"/>
+            
+            <!-- Digital Circuit & Connectivity Network -->
+            <g stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M100,100 L250,250 L400,250 L450,200" />
+                <path d="M1500,800 L1350,650 L1000,650 L950,700" />
+                <path d="M1800,300 L1650,450 L1650,600 L1700,650" />
+                <path d="M300,800 L450,650 L600,650" />
+            </g>
+            
+            <!-- Universal Access & Inclusion Nodes -->
+            <g fill="currentColor">
+                <circle cx="250" cy="250" r="8"/>
+                <circle cx="450" cy="200" r="12"/>
+                <circle cx="1350" cy="650" r="8"/>
+                <circle cx="950" cy="700" r="12"/>
+                <circle cx="1650" cy="450" r="8"/>
+                <circle cx="1700" cy="650" r="12"/>
+                <circle cx="450" cy="650" r="8"/>
+                <circle cx="600" cy="650" r="12"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="bg-helix-dark text-white py-4 border-b-4 border-helix-red shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight">Digital Transformation for a Disability-Inclusive Economy</h1>
+                <p class="text-helix-light mt-1 text-sm font-medium">A Strategic Partnership between <span class="font-bold text-white">HelixOpp</span> & the <span class="text-partner-gold font-bold">CTU</span></p>
+            </div>
+            <div class="flex items-center gap-4 font-semibold text-sm">
+                <span class="px-3 py-1 bg-helix-blue text-white rounded-md shadow-sm border border-white/20" aria-label="Lead Implementer: Helix Opportunity">Lead: HelixOpp</span>
+                <span class="px-3 py-1 bg-partner-gold text-slate-900 rounded-md shadow-sm border border-partner-dark/20" aria-label="Strategic Partner: Caribbean Telecommunications Union">Partner: CTU</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-7xl mx-auto px-6 py-12 space-y-20 relative z-10">
+        
+        <!-- Interactive Vision & Executive Summary with Hero Illustration -->
+        <section aria-labelledby="vision-heading" class="grid lg:grid-cols-3 gap-8 items-stretch">
+            <div class="lg:col-span-2 bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-2xl shadow-md border-l-8 border-helix-blue relative overflow-hidden group">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 z-10">
+                        <h2 id="vision-heading" class="text-helix-blue font-bold text-xl uppercase tracking-wider mb-6 flex items-center gap-3">
+                            <svg class="w-7 h-7 text-helix-red" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Vision Statement
+                        </h2>
+                        <blockquote class="text-xl md:text-2xl text-slate-700 italic border-l-4 border-helix-red pl-6 py-2 leading-snug font-serif">
+                            "Our digital transformation is not merely an upgrade of infrastructure, but an expression of our deepest cultural values. Grounded in the spirit of All Ah We, this policy ensures that the digital highway we build is paved with camaraderie, love, and appreciation. We measure our technological prosperity not by the speed of our networks, but by our ability to bring every citizen—regardless of ability—into the circle of our community's celebration."[cite: 1]
+                        </blockquote>
+                    </div>
+                    <!-- Engaging Hero Graphic Illustration -->
+                    <div class="w-48 h-48 md:w-56 md:h-56 shrink-0 anim-float hidden sm:block relative z-10">
+                        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Background Network -->
+                            <circle cx="100" cy="100" r="90" fill="#E9F2F9" />
+                            <circle cx="100" cy="100" r="70" stroke="#267DC2" stroke-width="2" stroke-dasharray="8 8" class="anim-spin-gear" style="animation-duration: 40s;" />
+                            <!-- Connectivity Lines -->
+                            <path d="M100 50 L140 80 L140 120 L100 150 L60 120 L60 80 Z" stroke="#F1B15F" stroke-width="3" fill="none" />
+                            <circle cx="100" cy="50" r="8" fill="#F1B15F" />
+                            <circle cx="140" cy="80" r="8" fill="#267DC2" />
+                            <circle cx="140" cy="120" r="8" fill="#B72027" />
+                            <circle cx="100" cy="150" r="8" fill="#F1B15F" />
+                            <circle cx="60" cy="120" r="8" fill="#267DC2" />
+                            <circle cx="60" cy="80" r="8" fill="#B72027" />
+                            <!-- Core Universal Access Figure -->
+                            <g transform="translate(75, 75)">
+                                <circle cx="25" cy="10" r="8" fill="#0B273D" />
+                                <path d="M25 22 L25 45 M25 25 L5 25 C10 40 25 50 25 50 C25 50 40 40 45 25 L25 25 M15 50 L25 45 L35 50" stroke="#0B273D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+                <!-- Subtle background artifact -->
+                <div class="absolute -right-10 -bottom-10 opacity-[0.03] text-helix-blue pointer-events-none">
+                    <svg class="w-80 h-80" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13h-13L12 6.5z"/></svg>
+                </div>
+            </div>
+            <div class="bg-helix-dark text-white p-8 md:p-10 rounded-2xl shadow-md flex flex-col justify-center">
+                <h3 class="text-partner-gold font-bold uppercase tracking-widest mb-6 text-sm flex items-center gap-2">
+                    <svg class="w-5 h-5 text-partner-aqua" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    Philosophical Foundation
+                </h3>
+                <ul class="space-y-6">
+                    <li class="flex flex-col group/item"><strong class="text-lg text-white">Digital Gayap & Koudmey</strong> <span class="text-sm text-helix-light mt-1 leading-relaxed">Translating collective action into shared responsibility for accessible state digital infrastructure.</span></li>
+                    <li class="flex flex-col group/item"><strong class="text-lg text-white">Digital Sou-Sou</strong> <span class="text-sm text-helix-light mt-1 leading-relaxed">Formalizing rotating savings to systematically dismantle costs of assistive tech.</span></li>
+                    <li class="flex flex-col group/item"><strong class="text-lg text-white">Orange Economy</strong> <span class="text-sm text-helix-light mt-1 leading-relaxed">Elevating Persons with Disabilities as celebrated creators of Caribbean art and commerce.</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- REGIONAL IMPACT SIMULATOR -->
+        <section aria-labelledby="simulator-heading" class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl border border-slate-200 overflow-hidden relative">
+            <div class="bg-helix-dark p-8 md:p-10 relative z-10 border-b-4 border-helix-blue">
+                <h2 id="simulator-heading" class="text-3xl font-bold text-white mb-2">Regional Impact Simulator</h2>
+                <p class="text-helix-light">Select a CARICOM Member State node below to visualize the projected on-the-ground benefits achieved at the conclusion of the 14-month implementation phase.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-5 relative z-10">
+                <!-- Node Grid (The "Map") -->
+                <div class="lg:col-span-3 p-8 bg-slate-50 border-r border-slate-200">
+                    <h3 class="text-sm font-bold tracking-widest text-helix-blue uppercase mb-6">Digital Network Nodes (21 States)</h3>
+                    <div class="flex flex-wrap gap-3" id="node-container" role="group" aria-label="CARICOM Member States">
+                        <!-- JS will populate the 21 buttons here -->
+                    </div>
+                </div>
+
+                <!-- Live Data Panel with Illustrations -->
+                <div class="lg:col-span-2 p-8 bg-white flex flex-col justify-center min-h-[450px]" aria-live="polite" aria-atomic="true" id="simulator-output">
+                    <div class="text-center text-slate-400" id="default-sim-state">
+                        <svg class="w-20 h-20 mx-auto mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        <p class="text-xl font-semibold text-slate-500">Awaiting Regional Selection</p>
+                        <p class="text-sm mt-2">Click any node to generate real-time implementation projections.</p>
+                    </div>
+
+                    <div class="hidden" id="active-sim-state">
+                        <h3 class="text-3xl font-bold text-helix-dark mb-1" id="sim-country-name">Country Name</h3>
+                        <p class="text-helix-red text-sm font-bold uppercase tracking-wider mb-8 border-b-2 border-slate-100 pb-4">Projected 14-Month Impact</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            <!-- Metric 1 -->
+                            <div class="flex flex-col items-center text-center p-4 bg-helix-light/30 rounded-xl border border-helix-blue/10">
+                                <svg class="w-16 h-16 text-helix-blue mb-3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                                    <circle cx="50" cy="50" r="40" stroke-dasharray="10 10" class="anim-spin-gear" style="animation-duration: 20s;" />
+                                    <circle cx="50" cy="50" r="20" class="anim-pulse-circle text-helix-blue" fill="currentColor" opacity="0.2" />
+                                    <path d="M50 20 L50 80 M20 50 L80 50 M30 30 L70 70 M30 70 L70 30" stroke-width="2" />
+                                </svg>
+                                <div class="text-3xl font-extrabold text-helix-dark" id="sim-audits">0</div>
+                                <div class="text-xs font-bold text-slate-500 uppercase mt-1">Portals Remediated<br>(Digital Gayap)</div>
+                            </div>
+                            
+                            <!-- Metric 2 -->
+                            <div class="flex flex-col items-center text-center p-4 bg-partner-gold/10 rounded-xl border border-partner-gold/20">
+                                <svg class="w-16 h-16 text-partner-dark mb-3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                                    <line x1="20" y1="80" x2="80" y2="80" stroke-width="6" />
+                                    <rect x="25" y="60" width="12" height="20" class="anim-grow-bar" fill="currentColor" opacity="0.4" />
+                                    <rect x="45" y="40" width="12" height="40" class="anim-grow-bar" fill="currentColor" opacity="0.6" style="animation-delay: 0.2s;" />
+                                    <rect x="65" y="20" width="12" height="60" class="anim-grow-bar" fill="currentColor" opacity="1" style="animation-delay: 0.4s;" />
+                                </svg>
+                                <div class="text-3xl font-extrabold text-helix-dark" id="sim-funds">$0</div>
+                                <div class="text-xs font-bold text-slate-500 uppercase mt-1">Matched Sou-Sou<br>Tech Grants</div>
+                            </div>
+
+                            <!-- Metric 3 -->
+                            <div class="flex flex-col items-center text-center p-4 bg-helix-red/10 rounded-xl border border-helix-red/20">
+                                <svg class="w-16 h-16 text-helix-red mb-3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                                    <path d="M50 20 L80 40 L80 80 L20 80 L20 40 Z" />
+                                    <path d="M35 80 L35 55 L65 55 L65 80" />
+                                    <circle cx="50" cy="40" r="6" class="anim-pop-spark" fill="currentColor" />
+                                </svg>
+                                <div class="text-3xl font-extrabold text-helix-dark" id="sim-devs">0</div>
+                                <div class="text-xs font-bold text-slate-500 uppercase mt-1">Apprentice Devs<br>Certified</div>
+                            </div>
+
+                            <!-- Metric 4 -->
+                            <div class="flex flex-col items-center text-center p-4 bg-partner-aqua/10 rounded-xl border border-partner-aqua/30">
+                                <svg class="w-16 h-16 text-partner-aqua mb-3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                                    <path d="M50 20 C30 20 20 40 30 60 L40 80 L60 80 L70 60 C80 40 70 20 50 20 Z" />
+                                    <line x1="45" y1="80" x2="45" y2="90" />
+                                    <line x1="55" y1="80" x2="55" y2="90" />
+                                    <path d="M40 90 L60 90" />
+                                    <circle cx="50" cy="50" r="10" class="anim-pop-spark" fill="currentColor" opacity="0.6"/>
+                                </svg>
+                                <div class="text-3xl font-extrabold text-helix-dark" id="sim-hubs">0</div>
+                                <div class="text-xs font-bold text-slate-500 uppercase mt-1">Orange Economy<br>Hubs Activated</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROI Tabs -->
+        <section aria-labelledby="roi-heading" class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-md overflow-hidden border border-slate-200">
+            <div class="bg-slate-50 px-8 pt-6 border-b border-slate-200 flex flex-wrap gap-8" role="tablist">
+                <button id="tab-gap" class="pb-4 tab-active focus-ring text-lg cursor-pointer transition-colors" role="tab" aria-selected="true" aria-controls="panel-gap">The Macroeconomic Cost</button>
+                <button id="tab-gain" class="pb-4 tab-inactive focus-ring text-lg cursor-pointer transition-colors hover:text-helix-dark" role="tab" aria-selected="false" aria-controls="panel-gain">The Growth Catalyst</button>
+            </div>
+            
+            <div class="p-8 relative min-h-[450px]">
+                <!-- Panel 1 -->
+                <div id="panel-gap" class="absolute inset-0 p-8 transition-opacity duration-300 opacity-100 z-10 grid lg:grid-cols-2 gap-12 items-center" role="tabpanel" aria-labelledby="tab-gap">
+                    <div>
+                        <h3 class="text-2xl font-bold text-helix-dark mb-4">The Cost of Exclusion</h3>
+                        <p class="text-lg text-slate-600 mb-4">Systematically excluding Persons with Disabilities from the formal digital workforce severely drains national economies. Households with PWDs are significantly more likely to be trapped in poverty.</p>
+                        <div class="bg-helix-red/10 p-6 rounded-xl border border-helix-red/20 mb-6 flex items-center gap-6">
+                            <span class="block text-5xl font-extrabold text-helix-red">3-7%</span>
+                            <span class="text-sm font-bold text-helix-red uppercase tracking-wide leading-tight">Annual Global GDP<br>Loss Due to Exclusion</span>
+                        </div>
+                    </div>
+                    <div class="relative h-72 w-full bg-white rounded-lg p-2">
+                        <canvas id="costChart" aria-label="Bar chart showing low employment rate and high welfare cost" role="img"></canvas>
+                    </div>
+                </div>
+
+                <!-- Panel 2 -->
+                <div id="panel-gain" class="absolute inset-0 p-8 transition-opacity duration-300 opacity-0 pointer-events-none z-0 grid lg:grid-cols-2 gap-12 items-center" role="tabpanel" aria-labelledby="tab-gain">
+                    <div>
+                        <h3 class="text-2xl font-bold text-helix-blue mb-4">The Compounding Return</h3>
+                        <p class="text-lg text-slate-600 mb-4">Equipping the disabled community with accessible digital infrastructure converts a historically dependent demographic into a highly productive, tax-generating workforce[cite: 1].</p>
+                        <div class="bg-green-50 p-6 rounded-xl border border-green-200 mb-6 flex items-center gap-6">
+                            <div class="p-3 bg-green-100 rounded-full text-green-700">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            </div>
+                            <span class="text-sm font-bold text-green-900 uppercase tracking-wide leading-tight">Exponential Tax &<br>Productivity Growth</span>
+                        </div>
+                    </div>
+                    <div class="relative h-72 w-full bg-white rounded-lg p-2">
+                         <canvas id="gainChart" aria-label="Bar chart showing projected increases in employment rate" role="img"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Implementation Roadmap (Timeline) -->
+        <section aria-labelledby="roadmap-heading">
+            <h2 id="roadmap-heading" class="text-3xl font-bold text-helix-dark mb-10 text-center">14-Month Implementation Roadmap</h2>
+            <div class="max-w-4xl mx-auto border-l-4 border-helix-blue/30 ml-4 md:mx-auto relative">
+                <!-- Phase 1 Node -->
+                <div class="mb-12 relative pl-8 md:pl-12">
+                    <button class="timeline-btn w-full text-left focus-ring group" aria-expanded="false" aria-controls="phase1-timeline">
+                        <div class="timeline-indicator absolute -left-[14px] top-1 w-6 h-6 rounded-full border-4 border-partner-gold bg-white transition-colors"></div>
+                        <span class="text-partner-dark font-bold text-sm tracking-wider uppercase block mb-1">Months 1–4 (Phase 1)</span>
+                        <h3 class="text-2xl font-bold text-slate-800 group-hover:text-partner-dark transition-colors">Policy Co-Creation & Strategy</h3>
+                        <p class="text-slate-500 mt-2">Click to expand strategic deliverables led by CTU & HelixOpp.</p>
+                    </button>
+                    <div id="phase1-timeline" class="timeline-content bg-white/95 backdrop-blur-sm rounded-xl shadow-md border border-slate-200 p-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-helix-blue">
+                                <h4 class="font-bold text-slate-800 mb-2">Participatory Persona Mapping</h4>
+                                <p class="text-sm text-slate-600">Regional engagements with Disabled Persons Organizations (DPOs) to ensure policy is community-driven.</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-helix-blue">
+                                <h4 class="font-bold text-slate-800 mb-2">Standardized Compliance</h4>
+                                <p class="text-sm text-slate-600">Mandating WCAG 2.1 AA/AAA and RGAA 4.1.2 framework for all state digital tools.</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-partner-gold">
+                                <h4 class="font-bold text-slate-800 mb-2">USF Restructuring</h4>
+                                <p class="text-sm text-slate-600">Ring-fencing Universal Service Fund (USF) revenues to subsidize broadband data costs.</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-partner-gold">
+                                <h4 class="font-bold text-slate-800 mb-2">Tariff Harmonization</h4>
+                                <p class="text-sm text-slate-600">Designing a unified CARICOM zero-tariff regime for assistive technologies.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 Node -->
+                <div class="mb-4 relative pl-8 md:pl-12">
+                    <button class="timeline-btn w-full text-left focus-ring group active" aria-expanded="true" aria-controls="phase2-timeline">
+                        <div class="timeline-indicator absolute -left-[14px] top-1 w-6 h-6 rounded-full border-4 border-helix-blue bg-helix-blue text-white transition-colors"></div>
+                        <span class="text-helix-blue font-bold text-sm tracking-wider uppercase block mb-1">Months 5–14 (Phase 2)</span>
+                        <h3 class="text-2xl font-bold text-slate-800 group-hover:text-helix-blue transition-colors">Implementing the Inclusive Economy</h3>
+                        <p class="text-slate-500 mt-2">Click to collapse operational deliverables.</p>
+                    </button>
+                    <div id="phase2-timeline" class="timeline-content active bg-white/95 backdrop-blur-sm rounded-xl shadow-md border border-slate-200 p-6">
+                        <div class="space-y-6">
+                            <div class="flex flex-col md:flex-row gap-6 items-start">
+                                <div class="bg-helix-light/50 p-5 rounded-lg border border-helix-blue/20 w-full">
+                                    <h4 class="font-bold text-helix-dark mb-3 text-lg border-b border-helix-blue/20 pb-2">Infrastructure Auditing & The Digital Gayap</h4>
+                                    <ul class="space-y-3 text-sm text-slate-700">
+                                        <li><strong class="text-helix-blue">AI-Powered Baseline Audits:</strong> Utilizing Ottitor AI software to conduct comprehensive WCAG-EM 2.0 evaluations.</li>
+                                        <li><strong class="text-helix-blue">Executive Capacity:</strong> Maturity assessments and leadership workshops.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-helix-light/50 p-5 rounded-lg border border-helix-blue/20 w-full">
+                                    <h4 class="font-bold text-helix-dark mb-3 text-lg border-b border-helix-blue/20 pb-2">Workforce Architecture</h4>
+                                    <ul class="space-y-3 text-sm text-slate-700">
+                                        <li><strong class="text-helix-blue">Licensed Training:</strong> Helix Opportunity Institute deploying interactive Moodle courseware.</li>
+                                        <li><strong class="text-helix-blue">DOL Apprenticeships:</strong> Executing the U.S. DOL Registered Apprenticeship model in CARICOM tech sectors.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row gap-6 items-start">
+                                <div class="bg-partner-gold/10 p-5 rounded-lg border border-partner-gold/30 w-full">
+                                    <h4 class="font-bold text-partner-dark mb-3 text-lg border-b border-partner-gold/30 pb-2">Financial Inclusion (Digital Sou-Sou)</h4>
+                                    <ul class="space-y-3 text-sm text-slate-700">
+                                        <li><strong class="text-partner-dark">State-Backed ROSCAs:</strong> Secure mobile platforms for community tech acquisition.</li>
+                                        <li><strong class="text-partner-dark">Matching Funds:</strong> Doubling purchasing power for disabled entrepreneurs.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-partner-aqua/10 p-5 rounded-lg border border-partner-aqua/30 w-full">
+                                    <h4 class="font-bold text-teal-900 mb-3 text-lg border-b border-partner-aqua/30 pb-2">Orange Economy & Tech Hubs</h4>
+                                    <ul class="space-y-3 text-sm text-slate-700">
+                                        <li><strong class="text-teal-700">Accessible Incubation:</strong> Hubs with adaptive tools (tactile audio-editing, AI 3D rendering).</li>
+                                        <li><strong class="text-teal-700">Creative Integration:</strong> Empowering creators to fuel the Orange Economy.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Data Viz & Table -->
+        <section aria-labelledby="budget-heading" class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200 p-8 md:p-10">
+            <div class="text-center mb-10">
+                <h2 id="budget-heading" class="text-3xl font-bold text-helix-dark mb-3">Strategic Budget Allocation</h2>
+                <div class="inline-flex items-center justify-center space-x-4 bg-slate-50 py-2 px-6 rounded-full border border-slate-200">
+                    <span class="text-slate-600 font-medium">Total Regional Investment:</span>
+                    <span class="text-2xl font-extrabold text-helix-red">$16,250,000</span>
+                </div>
+            </div>
+            
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-4 relative h-72 w-full flex justify-center">
+                    <canvas id="budgetChart" aria-label="Donut chart showing budget allocation" role="img"></canvas>
+                </div>
+                <div class="lg:col-span-8 overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="border-b-2 border-slate-300 text-xs uppercase tracking-widest text-slate-500">
+                                <th scope="col" class="pb-4 font-bold">Project Phase</th>
+                                <th scope="col" class="pb-4 font-bold text-right">Total</th>
+                                <th scope="col" class="pb-4 font-bold text-right text-helix-blue">HelixOpp</th>
+                                <th scope="col" class="pb-4 font-bold text-right text-partner-blue">CTU</th>
+                                <th scope="col" class="pb-4 font-bold text-right text-slate-400">Pass-Through</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100" id="budget-table-body">
+                            <tr class="hover:bg-helix-light/50 transition-colors group cursor-pointer" data-helix="850000" data-ctu="400000" data-pass="0">
+                                <th scope="row" class="py-4 font-medium text-slate-800">1: Policy Co-Creation</th>
+                                <td class="py-4 text-right font-semibold text-slate-900">$1,250K</td>
+                                <td class="py-4 text-right text-helix-blue font-medium">$850K</td>
+                                <td class="py-4 text-right text-partner-blue font-medium">$400K</td>
+                                <td class="py-4 text-right text-slate-300">—</td>
+                            </tr>
+                            <tr class="hover:bg-helix-light/50 transition-colors group cursor-pointer" data-helix="2900000" data-ctu="900000" data-pass="0">
+                                <th scope="row" class="py-4 font-medium text-slate-800">2A: Infrastructure Audits</th>
+                                <td class="py-4 text-right font-semibold text-slate-900">$3,800K</td>
+                                <td class="py-4 text-right text-helix-blue font-medium">$2,900K</td>
+                                <td class="py-4 text-right text-partner-blue font-medium">$900K</td>
+                                <td class="py-4 text-right text-slate-300">—</td>
+                            </tr>
+                            <tr class="hover:bg-helix-light/50 transition-colors group cursor-pointer" data-helix="2200000" data-ctu="650000" data-pass="1650000">
+                                <th scope="row" class="py-4 font-medium text-slate-800">2B: Inclusive Workforce</th>
+                                <td class="py-4 text-right font-semibold text-slate-900">$4,500K</td>
+                                <td class="py-4 text-right text-helix-blue font-medium">$2,200K</td>
+                                <td class="py-4 text-right text-partner-blue font-medium">$650K</td>
+                                <td class="py-4 text-right text-slate-500 font-medium">$1,650K</td>
+                            </tr>
+                            <tr class="hover:bg-helix-light/50 transition-colors group cursor-pointer" data-helix="450000" data-ctu="550000" data-pass="4200000">
+                                <th scope="row" class="py-4 font-medium text-slate-800">2C: Digital Sou-Sou & Hubs</th>
+                                <td class="py-4 text-right font-semibold text-slate-900">$5,200K</td>
+                                <td class="py-4 text-right text-helix-blue font-medium">$450K</td>
+                                <td class="py-4 text-right text-partner-blue font-medium">$550K</td>
+                                <td class="py-4 text-right text-slate-500 font-medium">$4,200K</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 border-t-2 border-slate-300 font-bold">
+                                <th scope="row" class="py-5 px-4 uppercase text-slate-800 rounded-bl-lg text-sm tracking-wider">Total Allocation</th>
+                                <td class="py-5 text-right text-helix-red">$16.25M</td>
+                                <td class="py-5 text-right text-helix-blue">$6.80M</td>
+                                <td class="py-5 text-right text-partner-blue">$3.60M</td>
+                                <td class="py-5 text-right text-slate-600 rounded-br-lg">$5.85M</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-helix-dark text-slate-300 py-10 text-center border-t-4 border-helix-blue relative z-10">
+        <p class="text-sm">Prepared by <strong class="text-white">Helix Opportunity</strong> in strategic partnership with the <strong class="text-partner-gold">Caribbean Telecommunications Union</strong>.</p>
+    </footer>
+
+    <script>
+        // Data for the 21 CARICOM Member/Associate States Simulator
+        const caricomStates = [
+            "Antigua and Barbuda", "Bahamas", "Barbados", "Belize", "Dominica", 
+            "Grenada", "Guyana", "Haiti", "Jamaica", "Montserrat", 
+            "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", 
+            "Suriname", "Trinidad and Tobago", "Anguilla", "Bermuda", 
+            "British Virgin Islands", "Cayman Islands", "Turks and Caicos", "Regional H.Q."
+        ];
+
+        // Seed random but realistic data for simulation
+        const generateImpactData = (name) => {
+            const sizeMultiplier = Math.random() * 2 + 0.5;
+            return {
+                name: name,
+                audits: Math.floor(12 * sizeMultiplier) + 3,
+                funds: Math.floor(150000 * sizeMultiplier),
+                devs: Math.floor(25 * sizeMultiplier) + 5,
+                hubs: Math.floor(2 * sizeMultiplier) || 1
+            };
+        };
+
+        const nodeContainer = document.getElementById('node-container');
+        const defaultState = document.getElementById('default-sim-state');
+        const activeState = document.getElementById('active-sim-state');
+        
+        let activeBtn = null;
+
+        // Counter Animation Function
+        function animateValue(obj, start, end, duration, formatCurrency) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const val = Math.floor(easeOut * (end - start) + start);
+                
+                if (formatCurrency) {
+                    obj.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+                } else {
+                    obj.textContent = val;
+                }
+                
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Render nodes
+        caricomStates.forEach((state, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'node-btn bg-white text-slate-700 text-sm font-semibold py-2 px-4 rounded-full border-2 border-slate-200 shadow-sm focus-ring flex-grow text-center';
+            btn.textContent = state;
+            btn.setAttribute('aria-label', `Simulate impact for ${state}`);
+            
+            const data = generateImpactData(state);
+            
+            btn.addEventListener('click', () => {
+                if(activeBtn) activeBtn.classList.remove('active-node');
+                btn.classList.add('active-node');
+                activeBtn = btn;
+
+                defaultState.classList.add('hidden');
+                activeState.classList.remove('hidden');
+                
+                activeState.classList.remove('data-fade');
+                void activeState.offsetWidth;
+                activeState.classList.add('data-fade');
+
+                document.getElementById('sim-country-name').textContent = data.name;
+                
+                animateValue(document.getElementById('sim-audits'), 0, data.audits, 1000, false);
+                animateValue(document.getElementById('sim-funds'), 0, data.funds, 1200, true);
+                animateValue(document.getElementById('sim-devs'), 0, data.devs, 1000, false);
+                animateValue(document.getElementById('sim-hubs'), 0, data.hubs, 800, false);
+
+                const svgs = activeState.querySelectorAll('svg');
+                svgs.forEach(svg => {
+                    const clone = svg.cloneNode(true);
+                    svg.parentNode.replaceChild(clone, svg);
+                });
+            });
+
+            nodeContainer.appendChild(btn);
+        });
+
+        // ROI Tab Logic
+        const tabGap = document.getElementById('tab-gap');
+        const tabGain = document.getElementById('tab-gain');
+        const panelGap = document.getElementById('panel-gap');
+        const panelGain = document.getElementById('panel-gain');
+
+        function switchTab(showPanel, hidePanel, activeTab, inactiveTab) {
+            hidePanel.classList.remove('opacity-100', 'z-10');
+            hidePanel.classList.add('opacity-0', 'pointer-events-none', 'z-0');
+            showPanel.classList.remove('opacity-0', 'pointer-events-none', 'z-0');
+            showPanel.classList.add('opacity-100', 'z-10');
+            inactiveTab.classList.remove('tab-active');
+            inactiveTab.classList.add('tab-inactive');
+            inactiveTab.setAttribute('aria-selected', 'false');
+            activeTab.classList.remove('tab-inactive');
+            activeTab.classList.add('tab-active');
+            activeTab.setAttribute('aria-selected', 'true');
+        }
+
+        tabGap.addEventListener('click', () => switchTab(panelGap, panelGain, tabGap, tabGain));
+        tabGain.addEventListener('click', () => switchTab(panelGain, panelGap, tabGain, tabGap));
+
+        // Timeline Accordion Logic
+        document.querySelectorAll('.timeline-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const isExpanded = button.getAttribute('aria-expanded') === 'true';
+                const content = document.getElementById(button.getAttribute('aria-controls'));
+                const indicator = button.querySelector('.timeline-indicator');
+                
+                button.setAttribute('aria-expanded', !isExpanded);
+                if (!isExpanded) {
+                    content.classList.add('active');
+                    button.classList.add('active');
+                    indicator.classList.remove('border-partner-gold', 'bg-white');
+                    indicator.classList.add('border-helix-blue', 'bg-helix-blue');
+                } else {
+                    content.classList.remove('active');
+                    button.classList.remove('active');
+                    indicator.classList.remove('border-helix-blue', 'bg-helix-blue');
+                    indicator.classList.add('border-partner-gold', 'bg-white');
+                }
+            });
+        });
+
+        // Budget Donut Chart
+        const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+        const defaultBudgetData = [6800000, 3600000, 5850000];
+        const budgetChart = new Chart(ctxBudget, {
+            type: 'doughnut',
+            data: {
+                labels: ['Helix Opportunity', 'CTU', 'Regional Pass-Through'],
+                datasets: [{
+                    data: defaultBudgetData,
+                    backgroundColor: ['#267DC2', '#3D5698', '#cbd5e1'],
+                    hoverBackgroundColor: ['#1c5d91', '#1e293b', '#94a3b8'],
+                    borderWidth: 3,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '75%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, font: { family: "'Inter', sans-serif" } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(c) {
+                                let l = c.label || ''; if(l) l += ': ';
+                                if(c.parsed !== null) l += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(c.parsed);
+                                return l;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ROI Cost Bar Chart
+        const ctxCost = document.getElementById('costChart').getContext('2d');
+        new Chart(ctxCost, {
+            type: 'bar',
+            data: {
+                labels: ['Current Labor Participation', 'Welfare Dependency Rate'],
+                datasets: [{
+                    label: 'Status Quo Metrics', data: [18, 72], backgroundColor: ['#B72027', '#8a181d'], borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function(value) { return value + '%'; } } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // ROI Gain Bar Chart
+        const ctxGain = document.getElementById('gainChart').getContext('2d');
+        new Chart(ctxGain, {
+            type: 'bar',
+            data: {
+                labels: ['Target Labor Participation', 'Welfare Dependency Rate'],
+                datasets: [{
+                    label: 'Post-Implementation Targets', data: [55, 30], backgroundColor: ['#267DC2', '#75CEC8'], borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function(value) { return value + '%'; } } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+</body>
+</html>
